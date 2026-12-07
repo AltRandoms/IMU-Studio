@@ -2,7 +2,7 @@
 
 Wireless ESP32 + MPU6050 orientation trackers, plus a browser app to calibrate them, test them and watch them move in 3D.
 
-[Live tracker demo](docs/media/skeleton.gif)
+![Live tracker demo](docs/media/skeleton.gif)
 
 ## Overview
 - Each tracker runs a Madgwick filter on the ESP32 and sends its orientation over **USB** or **Wi-Fi**.
