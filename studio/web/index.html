@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>IMU Studio</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="wide">
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="topbar">
+<header class="appbar">
+  <h1>IMU Studio</h1>
+  <nav aria-label="Sections">
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="tab-sensor" aria-controls="panel-sensor" aria-selected="true">Calibration</button>
+    <button class="tab" role="tab" id="tab-visualize" aria-controls="panel-visualize" aria-selected="false" tabindex="-1">Trackers</button>
+    <button class="tab" role="tab" id="tab-skeleton" aria-controls="panel-skeleton" aria-selected="false" tabindex="-1">Skeleton</button>
+    <button class="tab" role="tab" id="tab-results" aria-controls="panel-results" aria-selected="false" tabindex="-1">Results</button>
+  </div>
+  </nav>
+  <span class="spacer"></span>
+  <div class="status-chips" role="group" aria-label="Board status">
+    <span class="chip" id="chipConn"></span>
+    <span class="chip" id="chipSensor"></span>
+    <span class="chip" id="chipMode"></span>
+  </div>
+  <button class="icon-btn" id="openSettings" aria-label="Accessibility and display settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path id="gearPath"/></svg>
+  </button>
+</header>
+</div>
+
+<main id="main" tabindex="-1">
+
+  <div role="tabpanel" id="panel-sensor" class="sensor-root" aria-labelledby="tab-sensor">
+  <section class="card job sensor-job" id="job" aria-labelledby="jobTitle" hidden>
+    <h2 id="jobTitle"></h2>
+    <p class="step" id="jobStep"></p>
+    <p class="instruction" id="jobInstruction" aria-live="polite" aria-atomic="true"></p>
+    <p class="message" id="jobMessage" aria-live="polite" aria-atomic="true"></p>
+    <div id="jobCount" hidden>
+      <div class="big-count" aria-hidden="true"><span id="jobSeconds">0</span> s</div>
+      <div class="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="jobBar"><div></div></div>
+    </div>
+    <div class="chips" id="jobChips" role="list" aria-label="Captured poses"></div>
+    <p class="error-text" id="jobError" role="alert"></p>
+    <div class="row" style="margin-top:12px" id="jobButtons"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn text" id="jobCancel">Cancel</button>
+    </div>
+    <div class="results" id="jobResults" aria-live="polite"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn outlined" id="jobDismiss" hidden>Close</button>
+    </div>
+  </section>
+
+
+    <div class="col">
+      <section class="pane" id="connectCard" aria-labelledby="h-connect">
+        <h2 class="pane-h" id="h-connect">Board</h2>
+        <div id="connectOff">
+          <div class="row tight nowrap">
+            <label for="portSelect" class="sr-only">Serial port</label>
+            <select id="portSelect" aria-label="Serial port"></select>
+            <button class="icon-btn" id="refreshPorts" aria-label="Refresh the port list"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="refreshPath"/></svg></button>
+            <button class="btn sm" id="connectBtn">Connect</button>
+          </div>
+          <p class="error-text" id="connectError" role="alert"></p>
+        </div>
+        <div id="connectOn" hidden>
+          <p class="secondary" id="connectedText"></p>
+          <div class="row tight">
+            <button class="btn text sm" id="restartBtn">Restart filter</button>
+            <button class="btn outlined sm" id="disconnectBtn">Disconnect</button>
+          </div>
+          <p class="notice" id="fwNotice" hidden>This firmware has no calibration support. Tests still work. To calibrate, upload tracker_wifi_v3.ino.</p>
+        </div>
+      </section>
+
+      <section class="pane" aria-labelledby="h-mode">
+        <h2 class="pane-h" id="h-mode">Filter mode</h2>
+        <div class="chips tight" role="radiogroup" aria-labelledby="h-mode" id="modeChips">
+          <button class="choice" role="radio" aria-checked="false" data-mode="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="checkPath"/></svg>Improved</button>
+          <button class="choice" role="radio" aria-checked="false" data-mode="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="checkPath"/></svg>Adaptive</button>
+        </div>
+      </section>
+
+      <section class="pane" aria-labelledby="h-log">
+        <h2 class="pane-h" id="h-log">Troubleshooting</h2>
+        <details>
+          <summary>Board messages</summary>
+          <pre class="log" id="boardLog" tabindex="0" aria-label="Recent board messages"></pre>
+        </details>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="pane live-pane" id="lvPane" aria-labelledby="h-live">
+        <h2 class="pane-h" id="h-live">Live</h2>
+        <div class="live-top">
+          <div class="axes-box">
+            <canvas id="lvAxes" role="img" aria-label="Board axes: X red, Y green, Z blue" aria-describedby="lvFace"></canvas>
+            <p class="axes-cap" id="lvFace">-</p>
+          </div>
+          <div class="lv-grid">
+            <div class="metric big"><div class="label" id="lb-roll">Roll</div><div class="value" aria-labelledby="lb-roll" id="lvRoll">-</div></div>
+            <div class="metric big"><div class="label" id="lb-pitch">Pitch</div><div class="value" aria-labelledby="lb-pitch" id="lvPitch">-</div></div>
+            <div class="metric big"><div class="label" id="lb-yaw">Yaw</div><div class="value" aria-labelledby="lb-yaw" id="lvYaw">-</div></div>
+            <div class="metric"><div class="label" id="lb-grav">Gravity</div><div class="value" aria-labelledby="lb-grav" id="lvGrav">-</div><div class="sub" id="lvGravSub"></div></div>
+            <div class="metric"><div class="label" id="lb-tilt">Tilt from level</div><div class="value" aria-labelledby="lb-tilt" id="lvTilt">-</div></div>
+            <div class="metric"><div class="label" id="lb-motion">Motion</div><div class="value" aria-labelledby="lb-motion" id="lvMotion">-</div><div class="sub" id="lvMotionSub"></div></div>
+            <div class="metric"><div class="label" id="lb-rate">Data rate</div><div class="value" aria-labelledby="lb-rate" id="lvRate">-</div></div>
+          </div>
+        </div>
+        <details class="lv-quat">
+          <summary>Quaternion</summary>
+          <pre class="term" id="lvQuat" tabindex="0" aria-label="Quaternion values"></pre>
+        </details>
+        <div class="lv-tools">
+          <span class="lv-tools-h" id="lvChartsLabel">Charts</span>
+          <div class="opts" role="group" aria-labelledby="lvChartsLabel">
+            <label class="opt compact tog"><input type="checkbox" id="lvTogOrient" checked>Orientation</label>
+            <label class="opt compact tog"><input type="checkbox" id="lvTogGrav" checked>Gravity</label>
+            <label class="opt compact tog"><input type="checkbox" id="lvTogMotion" checked>Motion</label>
+          </div>
+          <div class="row tight" id="lvChartTools">
+            <label for="lvWin" class="sr-only">Chart time span</label>
+            <select id="lvWin" aria-label="Chart time span"><option value="5">5 s</option><option value="10">10 s</option><option value="30">30 s</option><option value="60">60 s</option></select>
+            <button class="btn text sm" id="lvPause" type="button" aria-pressed="false">Pause</button>
+            <button class="btn text sm" id="lvClear" type="button">Clear</button>
+          </div>
+        </div>
+        <div class="chart-card" id="lvOrientCard">
+          <div class="chart-head">
+            <h3>Orientation</h3>
+            <div class="legend-btns" role="group" aria-label="Orientation lines">
+              <button type="button" class="lg-btn" id="lvSer_roll" aria-pressed="true" style="--c:#ff8a9b"><span class="sw-dot" aria-hidden="true"></span>Roll</button>
+              <button type="button" class="lg-btn" id="lvSer_pitch" aria-pressed="true" style="--c:#86dba0"><span class="sw-dot" aria-hidden="true"></span>Pitch</button>
+              <button type="button" class="lg-btn" id="lvSer_yaw" aria-pressed="true" style="--c:#8ab4ff"><span class="sw-dot" aria-hidden="true"></span>Yaw</button>
+            </div>
+          </div>
+          <canvas id="lvOrient" role="img" aria-label="Roll, pitch and yaw over time"></canvas>
+        </div>
+        <div class="chart-card" id="lvGravCard">
+          <div class="chart-head"><h3>Gravity <span class="unit">m/s²</span></h3></div>
+          <canvas id="lvGravChart" role="img" aria-label="Gravity reading over time"></canvas>
+        </div>
+        <div class="chart-card" id="lvMotionCard">
+          <div class="chart-head"><h3>Motion <span class="unit">°/s</span></h3></div>
+          <canvas id="lvMotionChart" role="img" aria-label="Rotation speed over time"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="pane flush" aria-labelledby="h-tests">
+        <h2 class="pane-h pad" id="h-tests">Baseline tests</h2>
+        <div class="item featured">
+          <div class="grow"><div class="title">Run all</div><p class="secondary">About 6 minutes</p></div>
+          <button class="btn sm" data-start="all">Start all</button>
+        </div>
+        <div class="item">
+          <div class="grow"><div class="title">Startup</div><p class="secondary">15 seconds</p></div>
+          <button class="btn outlined sm" data-start="startup">Start</button>
+        </div>
+        <div class="item">
+          <div class="grow">
+            <div class="title">Still drift</div>
+            <div class="param">
+              <label for="duration">Length</label>
+              <input type="range" id="duration" min="60" max="300" step="30" value="120" aria-describedby="durationText">
+              <output id="durationText" for="duration">2 min</output>
+            </div>
+          </div>
+          <button class="btn outlined sm" data-start="still">Start</button>
+        </div>
+        <div class="item">
+          <div class="grow">
+            <div class="title">Rotate and return</div>
+            <div class="param">
+              <label for="trials">Trials</label>
+              <select id="trials"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+            </div>
+          </div>
+          <button class="btn outlined sm" data-start="rotate">Start</button>
+        </div>
+        <div class="item">
+          <div class="grow"><div class="title">Shake recovery</div><p class="secondary">25 seconds</p></div>
+          <button class="btn outlined sm" data-start="shake">Start</button>
+        </div>
+        <p class="secondary pad" id="startHint"></p>
+      </section>
+
+      <section class="pane" aria-labelledby="h-curcal">
+        <h2 class="pane-h" id="h-curcal">Board calibration</h2>
+        <p class="secondary" id="calSummary">Connect a board to see its calibration.</p>
+        <dl class="kv" id="calDetails" hidden></dl>
+        <div class="param">
+          <label for="warmup">Warm-up</label>
+          <select id="warmup">
+            <option value="0">Skip</option>
+            <option value="30">30 seconds</option>
+            <option value="60" selected>1 minute</option>
+            <option value="120">2 minutes</option>
+          </select>
+        </div>
+        <div class="row tight">
+          <button class="btn" data-start="calibrate">Calibrate</button>
+          <button class="btn text" id="resetCalBtn">Reset</button>
+        </div>
+        <p class="secondary" id="calHint"></p>
+      </section>
+
+      <section class="pane flush" aria-labelledby="h-backups">
+        <h2 class="pane-h pad" id="h-backups">Saved</h2>
+        <div id="backups"></div>
+      </section>
+    </div>
+  </div>
+
+  <div role="tabpanel" id="panel-visualize" class="vz-root" aria-labelledby="tab-visualize" hidden>
+
+    <aside class="vz-dock" id="vzDock" aria-label="Trackers and link health">
+
+      <section class="dock-sec" aria-labelledby="h-trk">
+        <h2 class="dock-h" id="h-trk"><button class="dock-toggle" type="button" aria-expanded="true" aria-controls="secTrackers"><span class="chev" aria-hidden="true"></span>Trackers<span class="count" id="trkCount"></span></button></h2>
+        <div class="dock-body" id="secTrackers">
+          <p class="secondary" id="trkSummary" aria-live="polite"></p>
+          <p class="error-text" id="udpError" role="alert"></p>
+          <div class="row" style="margin-top:6px"><button class="btn outlined" id="udpRetry" hidden>Retry listening</button></div>
+          <div id="trkEmpty" hidden>
+            <p class="secondary" style="margin-top:8px">No tracker heard yet. Check in order:</p>
+            <ol class="checklist">
+              <li>Board powered, running tracker_wifi_v3.ino.</li>
+              <li>WIFI_SSID and WIFI_PASS match a 2.4 GHz network.</li>
+              <li>PC_IP is this computer's current address.</li>
+              <li>Firewall allows Python on UDP 5005.</li>
+              <li>No other program listens on UDP 5005.</li>
+            </ol>
+          </div>
+          <ul class="trk-list" id="trkList" aria-label="Detected trackers"></ul>
+        </div>
+      </section>
+
+      <section class="dock-sec" aria-labelledby="h-health">
+        <h2 class="dock-h" id="h-health"><button class="dock-toggle" type="button" aria-expanded="true" aria-controls="secHealth"><span class="chev" aria-hidden="true"></span>Link health</button></h2>
+        <div class="dock-body" id="secHealth">
+          <canvas id="healthChart" role="img" aria-label="Update rate and packet loss history for the selected tracker"></canvas>
+          <p class="legend"><span class="sw rate" aria-hidden="true"></span>Rate (Hz) <span class="sw loss" aria-hidden="true"></span>Loss per interval</p>
+          <p class="secondary" id="healthText">Select a tracker.</p>
+        </div>
+      </section>
+
+      <section class="dock-sec" aria-labelledby="h-disp">
+        <h2 class="dock-h" id="h-disp"><button class="dock-toggle" type="button" aria-expanded="false" aria-controls="secDisplay"><span class="chev" aria-hidden="true"></span>Display</button></h2>
+        <div class="dock-body" id="secDisplay" hidden>
+          <div class="opts" role="group" aria-label="Display options">
+            <label class="opt"><input type="checkbox" id="optPins" checked>Header pins</label>
+            <label class="opt"><input type="checkbox" id="optLabels" checked>Pin labels</label>
+            <label class="opt"><input type="checkbox" id="optAxLabels" checked>Axis labels</label>
+            <label class="opt"><input type="checkbox" id="optShadow" checked>Floor shadow</label>
+          </div>
+        </div>
+      </section>
+
+    </aside>
+
+    <div class="vz-stage">
+      <div class="vz-frame" id="vzFrame">
+        <canvas id="vizCanvas" tabindex="0" role="img" aria-label="3D view of the selected tracker" aria-describedby="vizHelp"></canvas>
+
+        <div class="ov ov-left">
+          <div class="ov-wrap">
+            <button class="ov-btn" id="vzMenuBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="vzMenu" aria-label="View presets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg></button>
+            <div class="ov-menu" id="vzMenu" role="menu" aria-label="View presets" hidden>
+              <button role="menuitem" type="button" id="vzCenter">Re-center heading</button>
+              <button role="menuitem" type="button" id="vzDefault">Default view</button>
+              <button role="menuitem" type="button" id="vzTop">Top</button>
+              <button role="menuitem" type="button" id="vzFront">Front</button>
+              <button role="menuitem" type="button" id="vzSide">Side</button>
+              <p class="menu-hint">Drag to orbit. Right-drag or Shift+drag to pan. Scroll to zoom.</p>
+            </div>
+          </div>
+          <div class="ov-wrap">
+            <button class="ov-btn" id="vzZoomBtn" type="button" aria-expanded="false" aria-controls="vzZoom" aria-label="Zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
+            <div class="ov-menu ov-zoom" id="vzZoom" role="group" aria-label="Zoom" hidden>
+              <button type="button" id="vzOut" aria-label="Zoom out">&minus;</button>
+              <input type="range" id="vzRange" min="25" max="300" step="5" value="100" aria-label="Zoom percent">
+              <button type="button" id="vzIn" aria-label="Zoom in">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ov ov-right">
+          <span class="ov-badge" id="vzBadge"></span>
+          <button class="ov-btn" id="vzDockBtn" type="button" aria-pressed="false" aria-label="Hide side panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h13v-2H3v2zm0-5h10v-2H3v2zm0-7v2h13V6H3zm18 9.59L17.42 12 21 8.41 19.59 7l-5 5 5 5L21 15.59z"/></svg></button>
+          <button class="ov-btn" id="vzFull" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
+        </div>
+
+        <div class="viz-banner" id="vizBanner" role="status"></div>
+        <div class="ov-angles" id="ovAngles" aria-hidden="true">Roll - &nbsp;Pitch - &nbsp;Yaw -</div>
+      </div>
+
+      <p class="sr-only" id="vizHelp">Arrow keys orbit, plus and minus zoom, shift with arrow keys pans, Home resets the view. Red is sensor X, green is Y, blue is Z, out of the chip face.</p>
+
+      <div class="vz-status">
+        <p class="viz-text" id="vizText"></p>
+        <button class="btn text" id="vzTermBtn" type="button" aria-expanded="false" aria-controls="vzTerm">Quaternion</button>
+      </div>
+      <pre class="term" id="vzTerm" hidden tabindex="0" aria-label="Quaternion and raw values"></pre>
+      <p class="sr-only" id="vizWho"></p>
+    </div>
+
+  </div>
+
+  <div role="tabpanel" id="panel-skeleton" class="vz-root" aria-labelledby="tab-skeleton" hidden>
+
+    <aside class="vz-dock" id="skDock" aria-label="Skeleton setup">
+
+      <section class="dock-sec" aria-labelledby="h-skprof">
+        <h2 class="dock-h" id="h-skprof"><button class="dock-toggle" type="button" aria-expanded="true" aria-controls="skSecProfile"><span class="chev" aria-hidden="true"></span>Profile and preset</button></h2>
+        <div class="dock-body" id="skSecProfile">
+          <div class="field">
+            <label for="skProfile">Profile</label>
+            <div class="row tight">
+              <select id="skProfile"></select>
+              <button class="btn outlined sm" id="skNew" type="button">New</button>
+              <button class="btn text sm" id="skDelete" type="button">Delete</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="skHeight">Your height (cm)</label>
+            <input id="skHeight" type="number" min="120" max="220" step="1" value="175" inputmode="numeric">
+          </div>
+          <fieldset class="presets">
+            <legend>Preset</legend>
+            <label class="radio"><input type="radio" name="skPreset" value="upper">Upper body</label>
+            <label class="radio"><input type="radio" name="skPreset" value="lower">Lower body</label>
+            <label class="radio"><input type="radio" name="skPreset" value="custom">Custom</label>
+          </fieldset>
+          <fieldset class="presets" id="skCustomSlots" hidden>
+            <legend>Tracked parts</legend>
+            <div id="skCustomList" class="custom-list"></div>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="dock-sec" aria-labelledby="h-skassign">
+        <h2 class="dock-h" id="h-skassign"><button class="dock-toggle" type="button" aria-expanded="true" aria-controls="skSecAssign"><span class="chev" aria-hidden="true"></span>Assign boards<span class="count" id="skAssignCount"></span></button></h2>
+        <div class="dock-body" id="skSecAssign">
+          <ul class="chip-list" id="skBoardChips" aria-label="Detected boards"></ul>
+          <ul class="slot-list" id="skSlots" aria-label="Body parts"></ul>
+          <details class="placement">
+            <summary>How to strap the boards</summary>
+            <p class="secondary">Chip face away from the body, header (VCC) end pointing toward the head or torso.</p>
+            <ul class="small-list">
+              <li>Waist: front of the belt, chip facing forward.</li>
+              <li>Thighs and shins: front of the leg, chip facing forward.</li>
+              <li>Arms: outer side of the limb, like a watch face.</li>
+            </ul>
+          </details>
+        </div>
+      </section>
+
+      <section class="dock-sec" aria-labelledby="h-skcal">
+        <h2 class="dock-h" id="h-skcal"><button class="dock-toggle" type="button" aria-expanded="true" aria-controls="skSecCal"><span class="chev" aria-hidden="true"></span>Mounting calibration</button></h2>
+        <div class="dock-body" id="skSecCal">
+          <div class="row">
+            <button class="btn" id="skCalFull" type="button">Calibrate</button>
+            <button class="btn outlined" id="skCalQuick" type="button">Re-zero</button>
+          </div>
+          <div id="skCalRun" hidden>
+            <p class="instruction" id="skCalMsg" aria-live="polite" aria-atomic="true"></p>
+            <div class="big-count" aria-hidden="true"><span id="skCalSec">0</span> s</div>
+            <div class="bar" role="progressbar" aria-label="Calibration progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="skCalBar"><div></div></div>
+            <div class="row" style="margin-top:8px"><button class="btn text" id="skCalCancel" type="button">Cancel</button></div>
+          </div>
+          <p class="secondary" id="skCalResult" aria-live="polite"></p>
+          <p class="error-text" id="skCalError" role="alert"></p>
+          <label class="opt compact"><input type="checkbox" id="skPoseCheck">Pose check</label>
+          <ul class="err-list" id="skErrList" aria-label="Error per body part against the standing pose"></ul>
+        </div>
+      </section>
+
+
+
+    </aside>
+
+    <div class="vz-stage">
+      <div class="vz-frame" id="skFrame">
+        <canvas id="skCanvas" tabindex="0" role="img" aria-label="3D skeleton view" aria-describedby="skHelp"></canvas>
+
+        <div class="ov ov-left">
+          <div class="ov-wrap">
+            <button class="ov-btn" id="skMenuBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="skMenu" aria-label="View presets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg></button>
+            <div class="ov-menu" id="skMenu" role="menu" aria-label="View presets" hidden>
+              <button role="menuitem" type="button" data-view="default">Default view</button>
+              <button role="menuitem" type="button" data-view="front">Front</button>
+              <button role="menuitem" type="button" data-view="back">Back</button>
+              <button role="menuitem" type="button" data-view="left">Left</button>
+              <button role="menuitem" type="button" data-view="right">Right</button>
+              <button role="menuitem" type="button" data-view="top">Top</button>
+              <p class="menu-hint">Drag to orbit. Right-drag or Shift+drag to pan. Scroll to zoom.</p>
+            </div>
+          </div>
+          <div class="ov-wrap">
+            <button class="ov-btn" id="skZoomBtn" type="button" aria-expanded="false" aria-controls="skZoom" aria-label="Zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
+            <div class="ov-menu ov-zoom" id="skZoom" role="group" aria-label="Zoom" hidden>
+              <button type="button" id="skOut" aria-label="Zoom out">&minus;</button>
+              <input type="range" id="skRange" min="25" max="300" step="5" value="100" aria-label="Zoom percent">
+              <button type="button" id="skIn" aria-label="Zoom in">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ov ov-right">
+          <span class="ov-badge" id="skBadge"></span>
+          <button class="ov-btn" id="skDockBtn" type="button" aria-pressed="false" aria-label="Hide side panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h13v-2H3v2zm0-5h10v-2H3v2zm0-7v2h13V6H3zm18 9.59L17.42 12 21 8.41 19.59 7l-5 5 5 5L21 15.59z"/></svg></button>
+          <button class="ov-btn" id="skFull" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
+        </div>
+      </div>
+
+      <p class="sr-only" id="skHelp">Arrow keys orbit, plus and minus zoom, shift with arrow keys pans, Home resets the view.</p>
+
+      <div class="vz-status">
+        <p class="viz-text" id="skText"></p>
+      </div>
+    </div>
+
+    <dialog id="skNewDialog" aria-labelledby="skNewTitle">
+      <h2 id="skNewTitle">New profile</h2>
+      <form method="dialog" id="skNewForm">
+        <div class="field">
+          <label for="skNewName">Name</label>
+          <input id="skNewName" type="text" maxlength="60" autocomplete="off">
+        </div>
+        <p class="error-text" id="skNewError" role="alert"></p>
+        <div class="row end" style="margin-top:12px">
+          <button class="btn text" type="button" id="skNewCancel">Cancel</button>
+          <button class="btn" type="submit" id="skNewOk">Create</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="skDelDialog" aria-labelledby="skDelTitle">
+      <h2 id="skDelTitle">Delete profile</h2>
+      <p id="skDelText"></p>
+      <div class="row end" style="margin-top:12px">
+        <button class="btn text" type="button" id="skDelCancel">Cancel</button>
+        <button class="btn" type="button" id="skDelOk">Delete</button>
+      </div>
+    </dialog>
+
+  </div>
+
+  <div role="tabpanel" id="panel-results" aria-labelledby="tab-results" hidden>
+    <section class="card" aria-labelledby="h-summary">
+      <h2 id="h-summary">Summary</h2>
+      <p class="secondary">Median and worst of every saved run, so one lucky or unlucky run cannot hide the pattern.</p>
+      <div class="chips" role="radiogroup" aria-label="Filter by test" id="resultFilter"></div>
+      <div class="summary" id="summaryGrid"></div>
+    </section>
+    <section class="card" aria-labelledby="h-runs">
+      <h2 id="h-runs">All runs</h2>
+      <div id="runsList"></div>
+    </section>
+  </div>
+
+</main>
+
+<div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>
+
+<dialog id="settings" aria-labelledby="h-set">
+  <h2 id="h-set">Settings</h2>
+  <div class="param">
+    <label for="textSize">Text size</label>
+    <select id="textSize">
+      <option value="normal">Normal</option>
+      <option value="large">Large</option>
+      <option value="xlarge">Extra large</option>
+    </select>
+  </div>
+  <div class="switch-row"><label for="optContrast">High contrast</label><span class="switch"><input type="checkbox" id="optContrast" role="switch"><span class="track"></span><span class="thumb"></span></span></div>
+  <div class="switch-row"><label for="optSound">Play a sound when you are needed</label><span class="switch"><input type="checkbox" id="optSound" role="switch"><span class="track"></span><span class="thumb"></span></span></div>
+  <div class="switch-row"><label for="optSpeech">Read instructions aloud</label><span class="switch"><input type="checkbox" id="optSpeech" role="switch"><span class="track"></span><span class="thumb"></span></span></div>
+  <div class="row end" style="margin-top:12px"><button class="btn text" id="closeSettings">Done</button></div>
+</dialog>
+
+<dialog id="confirmDialog" aria-labelledby="h-conf">
+  <h2 id="h-conf">Reset calibration?</h2>
+  <p class="secondary">The board will go back to its built-in default calibration. Your saved backup files are not deleted.</p>
+  <div class="row end" style="margin-top:16px">
+    <button class="btn text" id="confirmNo">Cancel</button>
+    <button class="btn text" id="confirmYes">Reset</button>
+  </div>
+</dialog>
+
+<script src="/app.js"></script>
+<script src="/common.js"></script>
+<script src="/visualizer.js"></script>
+<script src="/skeleton.js"></script>
+<script src="/live.js"></script>
+<script>
+loadPorts();
+loadResults();
+tick();
+</script>
+</body>
+</html>

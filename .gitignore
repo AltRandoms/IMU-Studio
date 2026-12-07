@@ -1,0 +1,24 @@
+# Wi-Fi credentials
+firmware/**/secrets.h
+
+# Files IMU Studio writes while running
+studio/imu_studio_config.json
+studio/baseline_results.json
+studio/calibration_*.json
+studio/logs/
+studio/profiles/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# LabVIEW
+*.aliases
+*.lvlps
+
+# Editors / OS
+.vscode/settings.json
+.DS_Store
+Thumbs.db
