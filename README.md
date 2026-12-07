@@ -2,7 +2,7 @@
 
 Wireless ESP32 + MPU6050 orientation trackers, plus a browser app to calibrate them, test them and watch them move in 3D.
 
-[Live tracker demo](docs\media\skeleton.gif)
+[Live tracker demo](docs/media/skeleton.gif)
 
 ## Overview
 - Each tracker runs a Madgwick filter on the ESP32 and sends its orientation over **USB** or **Wi-Fi**.
@@ -11,7 +11,7 @@ Wireless ESP32 + MPU6050 orientation trackers, plus a browser app to calibrate t
 - Several Wi-Fi trackers can drive a simple **upper- or lower-body skeleton**.
 - An optional **LabVIEW** VI shows a single tracker as a rotating 3D box.
 
-![System overview](docs\media\studio_achitecture.png)
+![System overview](docs/media/studio_achitecture.png)
 
 ## Hardware
 | Part | Qty per tracker |
@@ -20,7 +20,7 @@ Wireless ESP32 + MPU6050 orientation trackers, plus a browser app to calibrate t
 | MPU6050 module (GY-521) | 1 |
 | Jumper wires | 4 |
 
-![Wiring diagram](docs\media\circuit_diagram.png)
+![Wiring diagram](docs/media/circuit_diagram.png)
 
 ## Built With
 ESP32 (Arduino) · Adafruit MPU6050 · Python · NumPy · pySerial · HTML/JS · LabVIEW (optional)
