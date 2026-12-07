@@ -2,7 +2,7 @@
 
 Wireless ESP32 + MPU6050 orientation trackers, plus a browser app to calibrate them, test them and watch them move in 3D.
 
-<!-- ![Live tracker demo](docs/media/demo.gif) -->
+[Live tracker demo](docs\media\skeleton.gif)
 
 ## Overview
 - Each tracker runs a Madgwick filter on the ESP32 and sends its orientation over **USB** or **Wi-Fi**.
@@ -11,7 +11,7 @@ Wireless ESP32 + MPU6050 orientation trackers, plus a browser app to calibrate t
 - Several Wi-Fi trackers can drive a simple **upper- or lower-body skeleton**.
 - An optional **LabVIEW** VI shows a single tracker as a rotating 3D box.
 
-![System overview](docs/architecture.svg)
+![System overview](docs\media\studio_architecture.png)
 
 ## Hardware
 | Part | Qty per tracker |
@@ -20,9 +20,7 @@ Wireless ESP32 + MPU6050 orientation trackers, plus a browser app to calibrate t
 | MPU6050 module (GY-521) | 1 |
 | Jumper wires | 4 |
 
-![Wiring diagram](docs/wiring.svg)
-
-<!-- ![Assembled tracker](docs/media/hardware.jpg) -->
+![Wiring diagram](docs\media\circuit_diagram.png)
 
 ## Built With
 ESP32 (Arduino) · Adafruit MPU6050 · Python · NumPy · pySerial · HTML/JS · LabVIEW (optional)
@@ -51,8 +49,6 @@ pip install -r requirements.txt
 4. Unplug it and power it from a battery or charger. Wi-Fi trackers show up on the **Trackers** tab automatically.
 5. Assign trackers to body parts on the **Skeleton** tab.
 
-<!-- ![Skeleton view](docs/media/skeleton.gif) -->
-
 Serial commands and packet formats are documented in [docs/protocol.md](docs/protocol.md).
 
 ### LabVIEW Visualizer (optional)
@@ -70,7 +66,6 @@ docs/                       Diagrams, protocol, media
 - Allow **UDP port 5005** through Windows Firewall, or Wi-Fi trackers will not appear.
 - The PC and the trackers must be on the same 2.4 GHz network.
 - Calibrations, test results, logs and profiles are saved next to `imu_studio.py` and are not committed.
-- Tested on: <!-- TODO: e.g. Windows 11, Python 3.12, ESP32-C3 SuperMini -->
 
 ## Acknowledgements
 Orientation filter based on Sebastian Madgwick's gradient-descent AHRS algorithm. Ideas and reference material from:
