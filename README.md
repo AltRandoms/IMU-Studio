@@ -11,7 +11,7 @@ Wireless ESP32 + MPU6050 orientation trackers, plus a browser app to calibrate t
 - Several Wi-Fi trackers can drive a simple **upper- or lower-body skeleton**.
 - An optional **LabVIEW** VI shows a single tracker as a rotating 3D box.
 
-![System overview](docs\media\studio_architecture.png)
+![System overview](docs\media\studio_achitecture.png)
 
 ## Hardware
 | Part | Qty per tracker |
